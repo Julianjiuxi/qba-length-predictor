@@ -1,0 +1,13 @@
+# Python 3.10/3.11. Install torch==2.6.0 from the selected official CUDA index first.
+# Direct dependency pins; each run records every installed distribution in run.json.
+numpy==1.26.4
+pandas==2.1.2
+scikit-learn==1.7.2
+joblib==1.5.2
+transformers==4.57.1
+tokenizers==0.22.1
+huggingface-hub==0.36.0
+safetensors==0.6.2
+sentencepiece==0.2.1
+protobuf==5.29.5
+pytest==8.4.2

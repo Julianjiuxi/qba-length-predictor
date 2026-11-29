@@ -1,0 +1,4 @@
+{
+  "experiment": "q85_small_head256_ce_v1",
+  "model": {"name": "microsoft/deberta-v3-small", "revision": "a36c739020e01763fe789b4b85e2df55d6180012"}
+}

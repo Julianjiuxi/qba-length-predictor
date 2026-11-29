@@ -1,0 +1,5 @@
+{
+  "experiment": "q85_base_head512_ce_v1",
+  "model": {"max_length": 512, "truncation": "head"},
+  "training": {"batch_size": 8, "gradient_accumulation": 2}
+}

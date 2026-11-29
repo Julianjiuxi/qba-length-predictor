@@ -1,0 +1,6 @@
+{
+  "experiment": "q70_grouped_control_v1",
+  "data": {"quantile": 0.7},
+  "training": {"selection_metric": "f1_long", "warmup_ratio": 0.0},
+  "decision": {"policy": "accuracy"}
+}

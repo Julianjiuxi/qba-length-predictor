@@ -1,0 +1,4 @@
+{
+  "experiment": "q85_base_headtail256_ce_v1",
+  "model": {"max_length": 256, "truncation": "head_tail"}
+}

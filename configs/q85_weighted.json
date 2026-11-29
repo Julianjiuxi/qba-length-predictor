@@ -1,0 +1,4 @@
+{
+  "experiment": "q85_base_head256_sqrt_weight_v1",
+  "training": {"class_weight": "sqrt_balanced"}
+}

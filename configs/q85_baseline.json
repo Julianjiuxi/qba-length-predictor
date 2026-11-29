@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "experiment": "q85_base_head256_ce_v1",
+  "seed": 42,
+  "data": {"quantile": 0.85},
+  "model": {"name": "microsoft/deberta-v3-base", "revision": "main", "max_length": 256, "truncation": "head"},
+  "training": {"class_weight": "none"},
+  "decision": {"policy": "long_miss_cap", "max_epsilon_ls": 0.4, "max_epsilon_sl": null}
+}

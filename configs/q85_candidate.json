@@ -1,0 +1,7 @@
+{
+  "experiment": "q85_base_headtail512_sqrt_weight_candidate_v1",
+  "model": {"max_length": 512, "truncation": "head_tail"},
+  "training": {"batch_size": 8, "gradient_accumulation": 2, "class_weight": "sqrt_balanced",
+               "gradient_checkpointing": true},
+  "decision": {"policy": "long_miss_cap", "max_epsilon_ls": 0.4, "max_epsilon_sl": 0.15}
+}

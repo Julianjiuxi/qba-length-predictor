@@ -1,0 +1,38 @@
+{
+  "q85_baseline.json": {
+    "kind": "huggingface",
+    "name": "microsoft/deberta-v3-base",
+    "requested_revision": "main",
+    "resolved_revision": "8ccc9b6f36199bec6961081d44eb72fb3f7353f3"
+  },
+  "q85_weighted.json": {
+    "kind": "huggingface",
+    "name": "microsoft/deberta-v3-base",
+    "requested_revision": "main",
+    "resolved_revision": "8ccc9b6f36199bec6961081d44eb72fb3f7353f3"
+  },
+  "q85_head_tail.json": {
+    "kind": "huggingface",
+    "name": "microsoft/deberta-v3-base",
+    "requested_revision": "main",
+    "resolved_revision": "8ccc9b6f36199bec6961081d44eb72fb3f7353f3"
+  },
+  "q85_context512.json": {
+    "kind": "huggingface",
+    "name": "microsoft/deberta-v3-base",
+    "requested_revision": "main",
+    "resolved_revision": "8ccc9b6f36199bec6961081d44eb72fb3f7353f3"
+  },
+  "q85_small.json": {
+    "kind": "huggingface",
+    "name": "microsoft/deberta-v3-small",
+    "requested_revision": "a36c739020e01763fe789b4b85e2df55d6180012",
+    "resolved_revision": "a36c739020e01763fe789b4b85e2df55d6180012"
+  },
+  "q85_candidate.json": {
+    "kind": "huggingface",
+    "name": "microsoft/deberta-v3-base",
+    "requested_revision": "main",
+    "resolved_revision": "8ccc9b6f36199bec6961081d44eb72fb3f7353f3"
+  }
+}

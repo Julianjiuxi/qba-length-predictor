@@ -117,7 +117,7 @@ def main(argv=None):
             selection = decision["selections"][args.policy or decision["primary_policy"]]
             if not selection["feasible"]:
                 raise ValueError("Infeasible decision")
-            frame = pd.read_csv(root / "test_predictions.csv")
+            frame = pd.read_csv(root / "test_predictions.csv", float_precision="round_trip")
             result = evaluate(
                 frame.L_star,
                 frame.long_probability,

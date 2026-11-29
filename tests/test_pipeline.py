@@ -97,3 +97,66 @@ def test_q70_data_cannot_train_as_q85(prepared_data, tmp_path):
     config["data"]["quantile"] = 0.7
     with pytest.raises(ValueError, match="quantile differs"):
         train_baseline(prepared, tmp_path / "mismatch", config)
+
+
+@pytest.mark.parametrize("dtype", [np.float32, np.float64])
+def test_csv_preserves_ties_and_nextafter_decisions(prepared_data, tmp_path, dtype):
+    from qba_predictor.evaluation import finish_run
+
+    prepared, config, _ = prepared_data
+    dataset, frames = load_prepared(prepared)
+    score = float(np.float32(0.5013629))
+    probabilities = {
+        split: np.full(len(frames[split]), score, dtype=dtype)
+        for split in ["validation", "test"]
+    }
+    run = tmp_path / "tied_scores"
+    run.mkdir()
+    finish_run(run, frames, probabilities, dataset, config, {
+        "run_id": "tied_scores", "dataset_id": dataset["dataset_id"], "config": config,
+    })
+    decision = read_json(run / "decision.json")
+    frame = pd.read_csv(run / "test_predictions.csv", float_precision="round_trip")
+    assert np.array_equal(frame.long_probability, probabilities["test"].astype(np.float64))
+    # The miss cap includes the tie; accuracy selects the all-short point just above it.
+    for policy, expected_label in [("long_miss_cap", 1), ("accuracy", 0)]:
+        threshold = decision["selections"][policy]["threshold"]
+        assert threshold == (score if expected_label else np.nextafter(score, np.inf))
+        assert frame[f"L_hat_{policy}"].eq(expected_label).all()
+        output = tmp_path / f"{policy}.csv"
+        export_scheduler(run, output, policy)
+        exported = pd.read_csv(output, float_precision="round_trip")
+        assert exported.L_hat.eq(expected_label).all()
+        assert np.array_equal(exported.long_probability, frame.long_probability)
+
+
+@pytest.mark.parametrize("above_tie", [False, True])
+def test_predict_file_preserves_frozen_threshold_boundary(tmp_path, monkeypatch, above_tie):
+    from qba_predictor import inference
+
+    score = float(np.float32(0.5013629))
+
+    class FixedPredictor:
+        threshold = np.nextafter(score, np.inf) if above_tie else score
+        meta = {"run_id": "boundary", "dataset_id": "synthetic"}
+        decision = {"label_definition": {"length_threshold": 85}}
+        policy = "accuracy"
+
+        def __init__(self, *args):
+            pass
+
+        def synchronize(self):
+            pass
+
+        def probabilities(self, frame, batch_size):
+            return np.full(len(frame), score, dtype=np.float32)
+
+    monkeypatch.setattr(inference, "Predictor", FixedPredictor)
+    source, output = tmp_path / "input.csv", tmp_path / "prediction.csv"
+    pd.DataFrame({"query": ["synthetic prompt"]}).to_csv(source, index=False)
+    predict_file("unused", source, output)
+    frame = pd.read_csv(output, float_precision="round_trip")
+    assert frame.long_probability.eq(score).all()
+    assert frame.L_hat.eq(0 if above_tie else 1).all()
+    metadata = read_json(output.with_suffix(".meta.json"))
+    assert frame.L_hat.eq((frame.long_probability >= metadata["threshold"]).astype(int)).all()

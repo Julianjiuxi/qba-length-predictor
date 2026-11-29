@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "models": [
+    {
+      "repo_id": "microsoft/deberta-v3-base",
+      "revision": "8ccc9b6f36199bec6961081d44eb72fb3f7353f3",
+      "directory": "deberta-v3-base",
+      "files": ["config.json", "pytorch_model.bin", "spm.model", "tokenizer_config.json", "README.md"]
+    },
+    {
+      "repo_id": "microsoft/deberta-v3-small",
+      "revision": "a36c739020e01763fe789b4b85e2df55d6180012",
+      "directory": "deberta-v3-small",
+      "files": ["config.json", "pytorch_model.bin", "spm.model", "tokenizer_config.json", "README.md"]
+    },
+    {
+      "repo_id": "Qwen/Qwen3-8B",
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "directory": "qwen3-8b-tokenizer",
+      "files": ["config.json", "tokenizer.json", "tokenizer_config.json", "vocab.json", "merges.txt", "LICENSE", "README.md"]
+    }
+  ],
+  "dataset": {
+    "repo_id": "lmsys/lmsys-chat-1m",
+    "revision": "200748d9d3cddcc9d782887541057aca0b18c5da",
+    "files": [
+      "README.md",
+      "data/train-00000-of-00006-4feeb3f83346a0e9.parquet",
+      "data/train-00001-of-00006-4030672591c2f478.parquet",
+      "data/train-00002-of-00006-1779b7cec9462180.parquet",
+      "data/train-00003-of-00006-2fa862bfed56af1f.parquet",
+      "data/train-00004-of-00006-18f4bdd50c103e71.parquet",
+      "data/train-00005-of-00006-fe1acc5d10a9f0e2.parquet"
+    ]
+  }
+}

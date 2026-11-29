@@ -21,7 +21,7 @@ def export_scheduler(run, output, policy=None):
     selection = decision["selections"][policy]
     if not selection["feasible"]:
         raise ValueError("Cannot export an infeasible operating point")
-    frame = pd.read_csv(path)
+    frame = pd.read_csv(path, float_precision="round_trip")
     expected = (frame.output_len > decision["label_definition"]["length_threshold"]).astype(int)
     predicted = (frame.long_probability >= selection["threshold"]).astype(int)
     if not expected.eq(frame.L_star).all() or not predicted.eq(frame[f"L_hat_{policy}"]).all():
@@ -43,7 +43,7 @@ def export_scheduler(run, output, policy=None):
     result["true_label"] = np.where(result.L_star.eq(1), "long", "short")
     result["predict_label"] = np.where(result.L_hat.eq(1), "long", "short")
     output.parent.mkdir(parents=True, exist_ok=True)
-    result.to_csv(output, index=False)
+    result.to_csv(output, index=False, float_format="%.17g")
     export_meta = {
         "schema_version": 1,
         "run_id": meta["run_id"],

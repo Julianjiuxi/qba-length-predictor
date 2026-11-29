@@ -12,6 +12,10 @@ from .metrics import bootstrap_intervals, evaluate
 def finish_run(run_dir, frames, probabilities, dataset, config, run_metadata):
     root = Path(run_dir)
     val, test = frames["validation"], frames["test"]
+    # Compare and serialize in the same precision as frozen decision thresholds.
+    # Float32 CSV formatting loses bits; scalar comparisons can also round a
+    # nextafter threshold back onto a tied float32 score.
+    probabilities = {s: np.asarray(p, dtype=np.float64) for s, p in probabilities.items()}
     val_p, test_p = probabilities["validation"], probabilities["test"]
     selections, curve = all_decisions(
         val.L_star, val_p, config["decision"], dataset["splits"]["train"]["long_ratio"]
@@ -40,7 +44,7 @@ def finish_run(run_dir, frames, probabilities, dataset, config, run_metadata):
         for policy, selection in selections.items():
             if selection["feasible"]:
                 frame[f"L_hat_{policy}"] = (frame.long_probability >= selection["threshold"]).astype(int)
-        frame.to_csv(root / f"{split}_predictions.csv", index=False)
+        frame.to_csv(root / f"{split}_predictions.csv", index=False, float_format="%.17g")
     for policy, selection in selections.items():
         if not selection["feasible"]:
             reports[policy] = selection

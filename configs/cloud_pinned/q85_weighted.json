@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "experiment": "q85_base_head256_sqrt_weight_v1",
+  "seed": 42,
+  "data": {
+    "quantile": 0.85,
+    "train_fraction": 0.7,
+    "validation_fraction": 0.1,
+    "group_column": "conversation_id",
+    "prompt_column": "query",
+    "input_length_column": "input_len",
+    "output_length_column": "output_len",
+    "response_column": "response",
+    "target_model": "mixed: original LMSYS model field; generation revisions/settings unavailable",
+    "length_tokenizer": "Qwen/Qwen3-8B@b968826d9c46dd6066d109eabc6255188de91218; add_special_tokens=false; truncation=false; no chat template",
+    "source": "lmsys/lmsys-chat-1m@200748d9d3cddcc9d782887541057aca0b18c5da; sha256_bottom_k_first_pair_v1; n=50000; seed=42; recipe_sha256=d52ef1c4b46b966fa92fbd6ef33bc95964f72cb0e454811d3c91dab111e47c37"
+  },
+  "model": {
+    "name": "microsoft/deberta-v3-base",
+    "revision": "8ccc9b6f36199bec6961081d44eb72fb3f7353f3",
+    "use_fast": false,
+    "max_length": 256,
+    "truncation": "head"
+  },
+  "training": {
+    "epochs": 3,
+    "batch_size": 16,
+    "eval_batch_size": 32,
+    "gradient_accumulation": 1,
+    "learning_rate": 2e-05,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "max_grad_norm": 1.0,
+    "class_weight": "sqrt_balanced",
+    "precision": "auto",
+    "gradient_checkpointing": false,
+    "early_stopping_patience": 2,
+    "selection_metric": "average_precision_long",
+    "deterministic": true
+  },
+  "decision": {
+    "policy": "long_miss_cap",
+    "max_epsilon_ls": 0.4,
+    "max_epsilon_sl": null,
+    "cost_sl": 1.0,
+    "cost_ls": 1.0
+  },
+  "evaluation": {
+    "bootstrap_repeats": 300,
+    "quota_k": 5
+  }
+}

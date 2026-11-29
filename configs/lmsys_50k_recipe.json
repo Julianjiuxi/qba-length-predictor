@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "dataset_repo": "lmsys/lmsys-chat-1m",
+  "dataset_revision": "200748d9d3cddcc9d782887541057aca0b18c5da",
+  "rows": 50000,
+  "sampling_seed": 42,
+  "sampling_algorithm": "sha256_bottom_k_first_pair_v1",
+  "length_tokenizer_repo": "Qwen/Qwen3-8B",
+  "length_tokenizer_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+  "add_special_tokens": false,
+  "truncation": false,
+  "apply_chat_template": false,
+  "quantile": 0.85,
+  "split_seed": 42
+}

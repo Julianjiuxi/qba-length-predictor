@@ -101,12 +101,14 @@ def predict_file(run, csv_path, output, policy=None, device="auto", batch_size=3
     p = predictor.probabilities(frame, batch_size)
     predictor.synchronize()
     elapsed = time.perf_counter() - start
+    # Preserve float32 scores exactly and compare against float64 thresholds.
+    p = np.asarray(p, dtype=np.float64)
     frame["long_probability"] = p
     frame["L_hat"] = (p >= predictor.threshold).astype(int)
     frame["predict_label"] = np.where(frame.L_hat.eq(1), "long", "short")
     frame["run_id"] = predictor.meta["run_id"]
     output.parent.mkdir(parents=True, exist_ok=True)
-    frame.to_csv(output, index=False)
+    frame.to_csv(output, index=False, float_format="%.17g")
     metadata = {
         "run_id": predictor.meta["run_id"],
         "dataset_id": predictor.meta["dataset_id"],

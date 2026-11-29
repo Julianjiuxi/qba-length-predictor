@@ -54,6 +54,8 @@ python scripts/pin_models.py --configs configs/q85_baseline.json configs/q85_wei
 
 ## 3. 准备一次数据，先跑轻量对照
 
+从官方 LMSYS 重新构建 50k 子集时，先执行 [固定资产与数据准备流程](LMSYS_DATA_PREPARATION.md)。该流程已经调用 prepare，并输出 `data/lmsys_50k_q85_v1/prepared`，后续直接复用这个目录和 `configs/cloud_local` 配置，无须再次 prepare。这个新子集不声称复现合作者未知的原 50k 抽样成员。
+
 ```bash
 python -m qba_predictor prepare --csv data/raw/full_training.csv --config configs/cloud_pinned/q85_baseline.json --out data/q85_v1
 python -m qba_predictor baseline --prepared data/q85_v1 --config configs/cloud_pinned/q85_baseline.json --kind length --out runs/length_seed42

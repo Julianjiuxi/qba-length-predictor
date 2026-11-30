@@ -11,7 +11,8 @@
 - [归一化记录](docs/VERSION_ALIGNMENT.md)：Q70/Q85、两个阈值、哪些证据缺失。
 - [结构与优化路线](docs/ARCHITECTURE.md)：模块职责、消融配置和版本边界。
 - [指标协议](docs/EVALUATION_PROTOCOL.md)：两类误判、阈值约束、分组置信区间。
-- [引擎接口](docs/SCHEDULER_CONTRACT.md)：现有引擎会重新造标签，接入时必须绕过该路径。
+- [引擎接口](docs/SCHEDULER_CONTRACT.md)：保留逐请求真实/预测标签的兼容层与有限请求 smoke。
+- [三个训练 seed](docs/SEED_STUDY.md)：固定切分、后台顺序训练、独立阈值与均值/标准差汇总。
 - [技术引用与定位](docs/REFERENCES.md)、[BibTeX](references.bib)。
 - [本地验收记录](reports/LOCAL_VALIDATION.md)、[原交付审计](reports/legacy_q70_audit.json)。
 

@@ -37,4 +37,10 @@
 
 缩放 P/D、长度 cap、不同 tokenizer 会改变标签事件或服务需求；必须记录映射。默认导出保持原始长度和训练标签，不悄悄转换为引擎中的 token_scale。
 
-**验收边界**：本版本验证了导出内容与预测器的一致性，未宣称已经完成引擎接入或运行真实 QBA 调度结果。
+## 有限请求兼容层
+
+`qba_predictor.scheduler_bridge` 提供 `read_scheduler_export`、`prepare_replay`、`make_request_heap`、`run_existing_engine`。前三者负责验证导出和建立请求；最后一个调用独立 QBA checkout 的现有 `simulator.run`。兼容层临时替换工作负载入口，调用后恢复；QBA 源码不变。
+
+`scripts/smoke_scheduler_bridge.py` 将同一小批请求顺序交给 FCFS 与 QBA，并核验完成数量、长度、标签、到达时间均保持一致。只支持主线程串行执行；可用独立进程并行，不支持线程并行。当前仅支持有限请求回放，未实现稳态裁剪与预测服务排队。
+
+**验收边界**：接口 smoke 可证明逐请求标签进入既有调度引擎；小样本 smoke 指标不作为调度收益证据，更不代表计入预测成本后的端到端净收益。三 seed 计划与操作说明见 [SEED_STUDY.md](SEED_STUDY.md)。

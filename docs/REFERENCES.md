@@ -16,7 +16,7 @@ SSJF 的原文已讨论二分类分位区间，所以论文应把预测器定位
 ## 优化设计的依据与后续方向
 
 - **Sun et al., How to Fine-Tune BERT for Text Classification?**，[论文](https://arxiv.org/abs/1905.05583)。提供文本分类微调策略的系统讨论，适合作为输入截断/微调设置的背景。当前 head_tail 使用一半头、一半尾，是本仓库可控实验设置；不宣称复现该文的最优比例或精度。
-- **Guo et al., On Calibration of Modern Neural Networks**, ICML 2017，[会议原文](https://proceedings.mlr.press/v70/guo17a.html)。用于区分“概率校准”与“调整分类阈值”。v0.1.0 没有实现温度缩放，仅输出 Brier/NLL/ECE 诊断；后续增加时应安排独立校准数据。
+- **Guo et al., On Calibration of Modern Neural Networks**, ICML 2017，[会议原文](https://proceedings.mlr.press/v70/guo17a.html)。用于区分“概率校准”与“调整分类阈值”。v0.1.x 没有实现温度缩放，仅输出 Brier/NLL/ECE 诊断；后续增加时应安排独立校准数据。
 - **Zheng et al., Scheduling LLM Inference with Uncertainty-Aware Output Length Predictions**, 2026，[作者预印本](https://arxiv.org/abs/2604.00499)。讨论随机解码下长度的分布预测和风险感知调度。属于需要比较的较新相关工作；本项目仍是二分类，不能声称实现了其 log-t 分布/TIE 方法。若二分类达到性能瓶颈，可把连续风险分数/分布预测作为后续独立方向。
 
 类别平衡权重、验证约束阈值、动态 padding 和保存哈希属于本轮工程/实验设计。当前没有将“SL≤.15、LS≤.40”归因于某篇论文，也没有声称这两个数是 QBA 最优条件。

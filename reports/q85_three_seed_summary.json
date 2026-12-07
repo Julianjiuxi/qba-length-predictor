@@ -1,0 +1,289 @@
+{
+  "schema_version": 1,
+  "experiment": "Illustrative DeBERTa Q85 predictor on a fixed LMSYS 50k subset",
+  "completed_at_utc": "2026-11-30T08:33:28.969831+00:00",
+  "scope": "Classification example and limited scheduler-interface compatibility; no end-to-end scheduling-gain claim",
+  "dataset": {
+    "dataset_id": "36b4a297239874530117e333e40753a535f37b9af39b2651328c96a0272fd6a3",
+    "source": "lmsys/lmsys-chat-1m@200748d9d3cddcc9d782887541057aca0b18c5da; sha256_bottom_k_first_pair_v1; n=50000; seed=42; recipe_sha256=d52ef1c4b46b966fa92fbd6ef33bc95964f72cb0e454811d3c91dab111e47c37",
+    "target_model": "mixed: original LMSYS model field; generation revisions/settings unavailable",
+    "length_tokenizer": "Qwen/Qwen3-8B@b968826d9c46dd6066d109eabc6255188de91218; add_special_tokens=false; truncation=false; no chat template",
+    "split_seed": 42,
+    "label_definition": {
+      "quantile": 0.85,
+      "length_threshold": 371.0,
+      "comparison": "output_len > length_threshold",
+      "long_label": 1,
+      "fit_split": "train",
+      "quantile_method": "linear"
+    },
+    "splits": {
+      "train": {
+        "rows": 35646,
+        "groups": 30337,
+        "long_ratio": 0.14980642989395723,
+        "sha256": "469d811dc5bce9f26cf4f3b0d423faa6e7175c88d6202e51a76c5e78695cc689"
+      },
+      "validation": {
+        "rows": 4924,
+        "groups": 4334,
+        "long_ratio": 0.15617384240454915,
+        "sha256": "4a4a2ffc12d4fd7bc8d837c1e7ca86bea0e08a73fe67fe7471ec9cb417e0e374"
+      },
+      "test": {
+        "rows": 9430,
+        "groups": 8669,
+        "long_ratio": 0.15874867444326618,
+        "sha256": "b0339807dab9faa4c34130f3f7855c0d8924c49d211fb282617f41a9eb9416b8"
+      }
+    }
+  },
+  "model": {
+    "name": "models/deberta-v3-base",
+    "revision": "8ccc9b6f36199bec6961081d44eb72fb3f7353f3",
+    "use_fast": false,
+    "max_length": 256,
+    "truncation": "head"
+  },
+  "training": {
+    "epochs": 3,
+    "batch_size": 32,
+    "eval_batch_size": 128,
+    "gradient_accumulation": 1,
+    "learning_rate": 2e-05,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "max_grad_norm": 1.0,
+    "class_weight": "none",
+    "precision": "bf16",
+    "gradient_checkpointing": false,
+    "early_stopping_patience": 2,
+    "selection_metric": "average_precision_long",
+    "deterministic": true
+  },
+  "decision_rule": {
+    "policy": "long_miss_cap",
+    "max_epsilon_ls": 0.4,
+    "max_epsilon_sl": null,
+    "cost_sl": 1.0,
+    "cost_ls": 1.0
+  },
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+    "torch_cuda": "12.4"
+  },
+  "dependencies": {
+    "numpy": "1.26.4",
+    "pandas": "2.1.2",
+    "scikit-learn": "1.7.2",
+    "torch": "2.6.0+cu124",
+    "transformers": "4.57.1",
+    "sentencepiece": "0.2.1",
+    "safetensors": "0.6.2"
+  },
+  "training_source": {
+    "base_git_commit": "863fd6a907f22839f6d3322c21855fbb85b8d262",
+    "training_py_sha256": "a3ea3fa5c61fbd73a947acf66ca9f49a742d05c573ecb4ad11690f87f9db5105",
+    "note": "Archived training.py adds progress reporting to the base implementation; data, optimization, and checkpoint-selection logic are unchanged. Current reproduction uses the portable training CLI."
+  },
+  "per_seed": [
+    {
+      "seed": 42,
+      "run_id": "b7f2a8174509460b022f76e2",
+      "best_epoch": 2,
+      "decision_threshold": 0.30528295040130615,
+      "validation_operating_point": {
+        "accuracy": 0.8541835905767668,
+        "epsilon_sl": 0.09891696750902527,
+        "epsilon_ls": 0.3992197659297789,
+        "f1_long": 0.5627283800243605,
+        "pred_long_ratio": 0.1772948822095857
+      },
+      "test_constraints_met": true,
+      "metrics": {
+        "accuracy": 0.8490986214209968,
+        "epsilon_sl": 0.1092903063153914,
+        "epsilon_ls": 0.37140948563794257,
+        "recall_long": 0.6285905143620575,
+        "precision_long": 0.5204646017699115,
+        "f1_long": 0.5694402420574887,
+        "balanced_accuracy": 0.759650104023333,
+        "roc_auc": 0.8668941311338169,
+        "average_precision_long": 0.6330844021932285,
+        "pred_long_ratio": 0.19172852598091197
+      },
+      "source_hashes": {
+        "config.json": "6bfd27c23aef015e488fc8a68c15f660c13409f0a47343d19a22f658f8a26468",
+        "decision.json": "eebc2a0569d9bd9f78fabfaee17890abd184f37c2431ea9e0fcf63e844f6e2ea",
+        "test_metrics.json": "92ae380bb37ae482141be76b45becac36d6e2c7283d0c1832405e4b0a63c0a9f",
+        "test_predictions.csv": "70c9cc7ff44f1b7dad54c86265a5490dc0927d986fc1314d0c9d6fb508f88eb1",
+        "scheduler.csv": "bfc732ea719fbea9feb828f0b51bf6297aba82409be9e7bc2d02a47da43505c1"
+      }
+    },
+    {
+      "seed": 43,
+      "run_id": "f61ff889d76ba2cad60715b1",
+      "best_epoch": 1,
+      "decision_threshold": 0.2881683111190796,
+      "validation_operating_point": {
+        "accuracy": 0.855808285946385,
+        "epsilon_sl": 0.09723225030084236,
+        "epsilon_ls": 0.39791937581274384,
+        "f1_long": 0.5660146699266504,
+        "pred_long_ratio": 0.17607636068237206
+      },
+      "test_constraints_met": false,
+      "metrics": {
+        "accuracy": 0.8463414634146341,
+        "epsilon_sl": 0.10424807765032144,
+        "epsilon_ls": 0.41549766199064797,
+        "recall_long": 0.584502338009352,
+        "precision_long": 0.5141010575793185,
+        "f1_long": 0.5470459518599562,
+        "balanced_accuracy": 0.7401271301795154,
+        "roc_auc": 0.8629259864322957,
+        "average_precision_long": 0.6199321803696558,
+        "pred_long_ratio": 0.18048780487804877
+      },
+      "source_hashes": {
+        "config.json": "a43b9f1054202f097306499e454caa389c61975df8e6f0d80211d97fc274f2c6",
+        "decision.json": "7df3aa12332874a960f8f785dbad735fb9c2dab84fb428e4787f3b10f532bf31",
+        "test_metrics.json": "eb94e7c8e1690db6050c5ecaf2470c58637f2fc490ef868ad2ec34fbaf6af8b4",
+        "test_predictions.csv": "c9733164fa907d9d9fe29ca47110d5689ac4f2ec37a2f9f0e1b895d35ca556d4",
+        "scheduler.csv": "fd7aebd23abec31517fe2e47f04dd71e29483e29799c8af9e0f300bb0079cbd9"
+      }
+    },
+    {
+      "seed": 44,
+      "run_id": "90b610029da80be3247e3bc8",
+      "best_epoch": 1,
+      "decision_threshold": 0.25017932057380676,
+      "validation_operating_point": {
+        "accuracy": 0.8529650690495532,
+        "epsilon_sl": 0.1003610108303249,
+        "epsilon_ls": 0.3992197659297789,
+        "f1_long": 0.5606796116504854,
+        "pred_long_ratio": 0.17851340373679936
+      },
+      "test_constraints_met": true,
+      "metrics": {
+        "accuracy": 0.8485683987274656,
+        "epsilon_sl": 0.10613891339972267,
+        "epsilon_ls": 0.3914495657982632,
+        "recall_long": 0.6085504342017368,
+        "precision_long": 0.5196805476326298,
+        "f1_long": 0.5606153846153846,
+        "balanced_accuracy": 0.7512057604010071,
+        "roc_auc": 0.8660168355535391,
+        "average_precision_long": 0.6275330206939924,
+        "pred_long_ratio": 0.18589607635206787
+      },
+      "source_hashes": {
+        "config.json": "0e690beb6dd7a8a2b0971cfa1349ecc426ba2016f09146bcf1b7f7b0c06d793e",
+        "decision.json": "f72fd46e4f24d0ae9706b885dd016dcebe0b29131a30d61bf70a18ab4b43b8e2",
+        "test_metrics.json": "5e25fdeb9c11eef5b1cac66b597364de082ee3627c2d0000702a548f23330028",
+        "test_predictions.csv": "c4e4bdb85ed65745903c5ac15ff0c012890b016cb42240f67903b8f8fb6c96be",
+        "scheduler.csv": "d3f91eb5c489417d0a02e8a63295b2a5a10f548b22b9cdc88a9bc207cbd72ebc"
+      }
+    }
+  ],
+  "aggregate": {
+    "accuracy": {
+      "mean": 0.8480028278543655,
+      "std": 0.0014630047427766052,
+      "min": 0.8463414634146341,
+      "max": 0.8490986214209968
+    },
+    "epsilon_sl": {
+      "mean": 0.10655909912181183,
+      "std": 0.002547240567457062,
+      "min": 0.10424807765032144,
+      "max": 0.1092903063153914
+    },
+    "epsilon_ls": {
+      "mean": 0.3927855711422845,
+      "std": 0.022074431051246898,
+      "min": 0.37140948563794257,
+      "max": 0.41549766199064797
+    },
+    "recall_long": {
+      "mean": 0.6072144288577155,
+      "std": 0.022074431051246925,
+      "min": 0.584502338009352,
+      "max": 0.6285905143620575
+    },
+    "precision_long": {
+      "mean": 0.5180820689939533,
+      "std": 0.003469873792393116,
+      "min": 0.5141010575793185,
+      "max": 0.5204646017699115
+    },
+    "f1_long": {
+      "mean": 0.5590338595109432,
+      "std": 0.011280601695158318,
+      "min": 0.5470459518599562,
+      "max": 0.5694402420574887
+    },
+    "balanced_accuracy": {
+      "mean": 0.7503276648679518,
+      "std": 0.009791063055178201,
+      "min": 0.7401271301795154,
+      "max": 0.759650104023333
+    },
+    "roc_auc": {
+      "mean": 0.8652789843732173,
+      "std": 0.002084433104294664,
+      "min": 0.8629259864322957,
+      "max": 0.8668941311338169
+    },
+    "average_precision_long": {
+      "mean": 0.6268498677522922,
+      "std": 0.006602670533990814,
+      "min": 0.6199321803696558,
+      "max": 0.6330844021932285
+    },
+    "pred_long_ratio": {
+      "mean": 0.18603746907034288,
+      "std": 0.005621694286749717,
+      "min": 0.18048780487804877,
+      "max": 0.19172852598091197
+    }
+  },
+  "aggregation": "All declared seeds; arithmetic mean and sample standard deviation (ddof=1)",
+  "selection": "Per-seed checkpoint and threshold selected on validation only; no best test seed",
+  "uncertainty_scope": "Across-training-seed SD; per-seed group bootstrap is saved separately",
+  "bootstrap": {
+    "repeats": 2000,
+    "unit": "prompt/conversation group",
+    "per_seed_epsilon_ls_95pct_intervals": {
+      "42": {
+        "lower": 0.34641321243866335,
+        "upper": 0.395906154797627,
+        "valid_repeats": 2000
+      },
+      "43": {
+        "lower": 0.3898838150470712,
+        "upper": 0.43973559523755856,
+        "valid_repeats": 2000
+      },
+      "44": {
+        "lower": 0.36617680321067136,
+        "upper": 0.41694104039218155,
+        "valid_repeats": 2000
+      }
+    }
+  },
+  "compatibility_check": {
+    "requests": 32,
+    "policies": [
+      "FCFS",
+      "QBA"
+    ],
+    "arrival_rate": 8,
+    "arrival_seed": 20261130,
+    "lengths_labels_arrivals_preserved": true,
+    "predictor_runtime_cost_included": false
+  },
+  "source_summary_sha256": "011b28b81182950303726aa801fb8b6f382050b307bebac885f692ca2f50cab0",
+  "distributed_content": "Aggregate metrics, configuration, and hashes only; no conversation text, per-request rows, or weights"
+}

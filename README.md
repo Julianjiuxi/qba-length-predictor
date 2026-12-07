@@ -1,69 +1,86 @@
-# QBA Length Predictor · v0.1.0
+# QBA Length Predictor
 
-独立于 QBA 调度引擎版本管理的 **prompt → short/long** 预测器。目标是建立可信的 Q85 基线，之后通过可复现的消融优化误判结构与推理成本。
+A reproducible **prompt → short/long** classifier for experiments with [QBA LLM scheduling](https://github.com/Julianjiuxi/qba-llm-serving). The main example fine-tunes DeBERTa-v3-base and exports per-request labels through a separate scheduler interface. Input-length and character TF-IDF logistic-regression baselines are also available.
 
-**本版本完成软件归一化与候选优化实现，没有声称已经提高真实 Q85 模型精度。** 原交付中可核验的 9,999 条预测属于 Q70；原 50k 训练子集未提供；现在可从固定版本 LMSYS 构建新的可复现 50k 子集。训练后的 Q85 权重和逐请求结果仍需正式训练生成。合成数据测试及预训练骨干 GPU 检查仅验证工程链路。
+**Version:** 0.1.1 · **License:** [MIT](LICENSE) · **Citation:** [CITATION.cff](CITATION.cff)
 
-## 从这里开始
+## Authors and contributions
 
-- [LMSYS 50k 数据准备](docs/LMSYS_DATA_PREPARATION.md)：固定资产、授权下载、首轮抽样、计数与防泄漏切分。
-- [云端复现步骤](docs/CLOUD_RUNBOOK.md)：安装、固定模型版本、准备数据、训练与导出。
-- [归一化记录](docs/VERSION_ALIGNMENT.md)：Q70/Q85、两个阈值、哪些证据缺失。
-- [结构与优化路线](docs/ARCHITECTURE.md)：模块职责、消融配置和版本边界。
-- [指标协议](docs/EVALUATION_PROTOCOL.md)：两类误判、阈值约束、分组置信区间。
-- [引擎接口](docs/SCHEDULER_CONTRACT.md)：保留逐请求真实/预测标签的兼容层与有限请求 smoke。
-- [三个训练 seed](docs/SEED_STUDY.md)：固定切分、后台顺序训练、独立阈值与均值/标准差汇总。
-- [技术引用与定位](docs/REFERENCES.md)、[BibTeX](references.bib)。
-- [本地验收记录](reports/LOCAL_VALIDATION.md)、[原交付审计](reports/legacy_q70_audit.json)。
+- **Anxuan Che:** predictor method, concept, and original prototype.
+- **Hanzhi Zhang:** engineering refactoring into the reproducible software pipeline.
 
-## 定义
+See [NOTICE.md](NOTICE.md) for provenance and third-party attribution. The original prototype is preserved under `legacy/handoff_as_received/`.
 
-`L_star=1` 是 long，`L_star=0` 是 short。
+## Current status
+
+- Data preparation, training, validation-only threshold selection, offline inference, and scheduler-label export are implemented.
+- Three DeBERTa Q85 training runs (seeds 42, 43, 44) were completed on a fixed LMSYS 50k subset on 30 November 2026. The [results and scope](docs/RESULTS_Q85.md) and [aggregate record](reports/q85_three_seed_summary.json) describe those completed runs.
+- A 32-request compatibility check passes labels to the existing FCFS and QBA simulator without changing request lengths, labels, or arrivals. This checks the interface; end-to-end scheduling gains and prediction-service costs remain unevaluated.
+- Source code, configurations, and aggregate records are provided here. Raw conversations, prepared splits, per-request outputs, and trained weights are not distributed in Git.
+
+The conference/FYP scheduling experiments based on artificial classification errors are a separate experiment series. This repository is an illustrative predictor implementation and a basis for later experiments with actual prediction errors.
+
+## Try the pipeline on a CPU
+
+After cloning the repository and activating a Python 3.10+ virtual environment:
+
+```bash
+python -m pip install -e .
+python examples/demo.py --out runs/demo
+```
+
+The demo generates explicitly synthetic data, trains a small TF-IDF classifier, reloads it to classify the invented prompts in [examples/prompts.csv](examples/prompts.csv), and exports scheduler labels. It needs no GPU, dataset credentials, or downloaded model. Its outputs demonstrate the software workflow and are not predictor-quality measurements.
+
+For the real DeBERTa example, follow the [quickstart](docs/QUICKSTART.md): obtain the authorized LMSYS data, prepare one frozen split, train one model, and classify new prompts. A completed run can be used on a CPU:
+
+```bash
+python -m qba_predictor predict --run runs/lmsys_q85_seed42 --csv examples/prompts.csv --output runs/new_predictions.csv --device cpu
+```
+
+CPU inference uses FP32 even when a saved run was trained with BF16/FP16. Training metadata, model files, and the chosen decision threshold remain unchanged. New prediction sidecars record the actual device and precision; scores need not be bitwise identical across precisions.
+
+## Label and decision definitions
 
 ```text
 length_threshold = quantile(training_output_tokens, 0.85)
-L_star = (output_len > length_threshold)
-long_probability = encoder(prompt) 经 softmax 的 long 分数
+L_star = (output_len > length_threshold)          # 1 = long, 0 = short
+long_probability = softmax(encoder(prompt))[1]
 L_hat = (long_probability >= decision_threshold)
 ```
 
-回答长度分位点与概率决策阈值分别保存。371 和 0.2498131 都不是新版本的默认常量。回答 token 计数采用数据源声明的 tokenizer，编码器的 256/512 token 输入预算另行配置。
+The response-length cutoff is fitted on training data. The probability decision threshold is selected on validation data. The test set participates in neither choice. The completed example uses a training cutoff of 371 tokens; this value is not a universal constant.
 
-## 最短路径
+LMSYS answers come from mixed original backends. A pinned Qwen3-8B tokenizer supplies a common counting convention; it is not the model that generated those answers. DeBERTa's 256-token input budget uses its own tokenizer. See the [data preparation protocol](docs/LMSYS_DATA_PREPARATION.md).
 
-在独立 Python 环境安装本项目和所选 PyTorch 后：
+The default decision rule constrains validation long-to-short errors to at most 0.40 and then minimizes short-to-long errors. This is an exploratory operating point, not a test-set guarantee or a proven optimum for QBA. All three seeds, including the one exceeding this bound on test data, are reported.
+
+## Documentation
+
+| Document | Purpose |
+|---|---|
+| [Quickstart](docs/QUICKSTART.md) | Portable CPU demo, one real training run, inference, and export |
+| [Completed Q85 example](docs/RESULTS_Q85.md) | Configuration, three-seed results, and interpretation limits |
+| [Data preparation](docs/LMSYS_DATA_PREPARATION.md) (中文) | Fixed assets, authorized download, sampling, token counting, and grouped splitting |
+| [Evaluation protocol](docs/EVALUATION_PROTOCOL.md) (中文) | Conditional errors, threshold selection, and uncertainty |
+| [Scheduler contract](docs/SCHEDULER_CONTRACT.md) (中文) | Direct label mapping and limited compatibility replay |
+| [Architecture](docs/ARCHITECTURE.md) (中文) | Modules and optional ablations |
+| [Cloud runbook](docs/CLOUD_RUNBOOK.md) (中文) | Detailed environment and experiment instructions |
+| [Seed study](docs/SEED_STUDY.md) (中文) | Portable repetitions and historical cloud orchestration |
+| [Version alignment](docs/VERSION_ALIGNMENT.md) (中文) | Historical Q70 evidence versus the reconstructed Q85 protocol |
+| [References](docs/REFERENCES.md) (中文) / [BibTeX](references.bib) | Model, data, and related-method attribution |
+
+## Development and reproducibility
 
 ```bash
-python -m qba_predictor prepare --csv data/raw/full_training.csv --config configs/q85_baseline.json --out data/q85_v1
-python -m qba_predictor baseline --prepared data/q85_v1 --config configs/q85_baseline.json --kind length --out runs/length_seed42
-python -m qba_predictor train --prepared data/q85_v1 --config configs/q85_baseline.json --out runs/deberta_seed42
-python -m qba_predictor export-scheduler --run runs/deberta_seed42 --output runs/deberta_seed42/scheduler.csv
+python -m pip install -e ".[dev]"
+python -m pytest -q
+python -m ruff check src scripts tests examples
 ```
 
-正式实验先按云端手册固定 Hugging Face revision，并填写来源、目标后端、长度 tokenizer。准备数据只做一次，后续所有消融复用同一个 `dataset_id`。
+Neural tests additionally require the `train` dependencies and construct tiny local models without downloading pretrained checkpoints. The GitHub workflow installs those dependencies. [Validation records](reports/LOCAL_VALIDATION.md) distinguish engineering checks from measured model performance.
 
-## 工程布局
+Prepared data and completed runs carry hashes for splits, model files, decisions, and predictions. Output directories must be new or empty. The software version, data schema, dataset identity, model revision, and experiment seed are recorded separately. The schema remains version 1; runs produced with 0.1.0 remain loadable.
 
-```text
-src/qba_predictor/
-  data.py          数据验证、重复 prompt/会话分组、训练集分位点
-  encoding.py      训练/推理共用编码、head/head_tail、动态 padding
-  training.py      单设备微调、梯度累积、混合精度、最佳 checkpoint
-  baselines.py     输入长度 LR / 字符 TF-IDF LR
-  decisions.py     验证集精确阈值扫描、单/双误判约束
-  metrics.py       分类、概率诊断、长度误差结构、分组 bootstrap
-  evaluation.py    冻结决策、生成测试报告
-  inference.py     离线加载、批量推理、延迟测试
-  export.py        带来源核验的调度 CSV
-  artifacts.py    哈希、环境、数据与运行版本
-  legacy.py        原交付只读审计
-  cli.py          命令入口
-configs/          基线与逐因素消融
-legacy/           合作者原始脚本/说明，按原字节归档，不作为新入口
-scripts/          模型版本固定、多种子矩阵、汇总
-tests/            防泄漏、约束、保存重载与离线小模型集成测试
-```
+## License and citation
 
-数据、权重、运行结果默认不进入 Git。每个运行目录保存模型和 tokenizer，可独立复制到云端/本地加载。输出目录非空时拒绝覆盖；失败运行应换一个目录重跑。
-
-软件版本为 `0.1.0`，数据格式为 `schema_version=1`；`dataset_id`、`run_id`、编码器 revision 和 Git commit 分别记录。原调度引擎没有被修改。授权和来源见 [NOTICE.md](NOTICE.md)。
+Project code and documentation are MIT licensed; upstream model and dataset terms remain separate. Please cite this software with its version or commit and the relevant upstream papers in `references.bib`. [NOTICE.md](NOTICE.md) records the authors' roles and the scope of the license.

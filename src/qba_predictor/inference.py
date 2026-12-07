@@ -37,7 +37,13 @@ class Predictor:
             )
             from .training import runtime_precision
 
-            self.precision = runtime_precision(self.config["training"]["precision"], self.device)
+            # Training precision is provenance, not a CPU deployment requirement.
+            # Keep the frozen run unchanged and record the effective inference
+            # precision in each new prediction/benchmark artifact.
+            requested_precision = self.config["training"]["precision"]
+            self.precision = runtime_precision(
+                "fp32" if self.device.type == "cpu" else requested_precision, self.device
+            )
             self.tokenizer = AutoTokenizer.from_pretrained(
                 self.root / "model", local_files_only=True, use_fast=self.config["model"]["use_fast"]
             )
@@ -118,6 +124,8 @@ def predict_file(run, csv_path, output, policy=None, device="auto", batch_size=3
         "csv_sha256": file_sha256(output),
         "n": len(frame),
         "batch_size": batch_size,
+        "device": str(getattr(predictor, "device", "cpu")),
+        "precision": getattr(predictor, "precision", None),
         "tokenize_and_predict_seconds": elapsed,
         "note": "Warm-up excluded: no. Model load excluded: yes. Batch throughput is not online latency.",
     }
@@ -169,6 +177,7 @@ def benchmark(
         "run_id": predictor.meta["run_id"],
         "warmup_batches": warmup,
         "device": str(getattr(predictor, "device", "cpu")),
+        "precision": getattr(predictor, "precision", None),
         "scope": "Tokenization + batching + transfer + forward + softmax; excludes model load, queueing and batch fill.",
         "input_sha256": file_sha256(csv_path),
         "results": results,

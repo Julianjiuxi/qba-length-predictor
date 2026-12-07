@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "Please cite this software and the relevant model and dataset papers when using this implementation."
+type: software
+title: "QBA Length Predictor"
+authors:
+  - family-names: Che
+    given-names: Anxuan
+  - family-names: Zhang
+    given-names: Hanzhi
+version: 0.1.1
+license: MIT
+repository-code: "https://github.com/Julianjiuxi/qba-length-predictor"
+abstract: "A reproducible prompt-to-short/long classifier and frozen-label export interface for QBA scheduling experiments."

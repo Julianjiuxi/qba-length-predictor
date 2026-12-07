@@ -1,5 +1,17 @@
 # 固定数据上的三个训练 seed
 
+## 当前状态与可移植入口
+
+三次训练已经完成，汇总见 [RESULTS_Q85.md](RESULTS_Q85.md)。复现时先按 [QUICKSTART.md](QUICKSTART.md) 准备同一份数据，再运行：
+
+```bash
+python scripts/run_matrix.py --prepared data/lmsys_50k_q85_v1/prepared --out runs/repeated --configs configs/q85_reproduction.json --seeds 42 43 44 --device cuda
+```
+
+此入口不需要原云端任务目录或 supervisor。以下保留原三 seed 任务的编排说明；`run_seed_study.py` 用于已有任务的监控与严格归档，依赖外部 `plan.json`、`job.json` 和 `single_run_supervisor`，不是新用户的最小复现入口。
+
+## 原任务设置
+
 本轮 seed 为 **42、43、44**。复用已经完成的 seed 42，从同一预训练权重分别训练 43、44；每轮最多 3 个 epoch。prepared 数据只生成一次，数据切分 seed 仍为 42，训练 seed 不参与重新切分。
 
 ## 固定条件与输出
@@ -28,10 +40,7 @@ study 日志为 `study.log`、`evaluation.log`，每个 job 有自己的 `traini
 ## 查看云端进度
 
 ```bash
-source /root/autodl-fs/Codex/predictor-setup/activate.sh
-cd /root/autodl-fs/Codex/qba-length-predictor
-STUDY=$(python -c 'import json; print(json.load(open("/root/autodl-fs/Codex/predictor-setup/latest-seed-study.json"))["study"])')
-python "$STUDY/provenance/run_seed_study.py" --study "$STUDY" --watch 10
+python scripts/run_seed_study.py --study /path/to/existing-study --watch 10
 ```
 
 Ctrl-C 只停止查看，不中断后台任务。查看器展示每个 seed 的最后状态；已完成 seed 的 GPU 数值是其结束时的快照。查看全卡当前状态可运行 `nvidia-smi`。
@@ -45,8 +54,8 @@ Ctrl-C 只停止查看，不中断后台任务。查看器展示每个 seed 的�
 ```bash
 python scripts/smoke_scheduler_bridge.py \
   --csv /path/to/result/scheduler.csv \
-  --qba-root /root/autodl-fs/qba-llm-serving \
-  --config /root/autodl-fs/qba-llm-serving/configs/ipccc_base.yaml \
+  --qba-root /path/to/qba-llm-serving \
+  --config /path/to/qba-llm-serving/configs/ipccc_base.yaml \
   --requests 32 --arrival-rate 8 --arrival-seed 20261130 \
   --out /path/to/new/compatibility_smoke
 ```

@@ -2,7 +2,7 @@
 
 ## 0. 本次交付与必要输入
 
-交付的是独立仓库代码、历史审计、配置与测试。要得到正式 Q85 结果，需要完整训练 CSV；原 ZIP 只有旧测试预测，没有约 50k 原始训练语料。不要把旧 9,999 条预测直接当完整训练集。
+当前提供独立仓库代码、历史审计、配置、测试和已完成的三 seed Q85 汇总记录。最小复现入口见 [QUICKSTART.md](QUICKSTART.md)，实际结果与配置见 [RESULTS_Q85.md](RESULTS_Q85.md)。重新训练需要按数据准备文档获取完整语料；原 ZIP 只有旧测试预测，不应把旧 9,999 条预测当作完整训练集。
 
 最小 CSV 字段：`query,input_len,output_len`。长度必须是正整数 token 数，query 是运行时实际可见的 prompt。如果原应用有 system prompt 或多轮上下文，应在上游把实际上下文确定性地序列化到 query，并记录方法；不能把回答放进 query。
 
@@ -38,7 +38,7 @@ mkdir -p runs
 python -m pip freeze > runs/cloud-environment.lock.txt
 ```
 
-CPU smoke 环境可将 torch 的 index 改为 `https://download.pytorch.org/whl/cpu`。本地已测环境记录在 `reports/LOCAL_VALIDATION.md`；云端的 CUDA 组合尚需实际验证。直接依赖已固定，最终完整环境以 pip freeze 和每次 run.json 的 installed_distributions 为准。
+CPU smoke 环境可将 torch 的 index 改为 `https://download.pytorch.org/whl/cpu`。本地已测环境记录在 `reports/LOCAL_VALIDATION.md`；PyTorch 2.6.0+cu124 / RTX 4080 SUPER 已用于完成三 seed 训练，其他 CUDA/硬件组合应另行验证。直接依赖已固定，最终完整环境以 pip freeze 和每次 run.json 的 installed_distributions 为准。
 
 若拿到的是随交付提供的 `.bundle`，可先 `git clone qba-length-predictor-v0.1.0.bundle qba-length-predictor`，再进入该目录运行上述命令；bundle 包含独立 Git 历史与 tag。源代码 ZIP 适合直接上传，但不包含 `.git`。
 
@@ -64,7 +64,9 @@ python -m qba_predictor baseline --prepared data/q85_v1 --config configs/cloud_p
 
 查看 `data/q85_v1/manifest.json`：分位点来自 train；每个 split 都应有两类；重复 prompt/会话组不跨集合。不能因 test 成绩不好而反复换 split seed。应检查实际行数比例和分组大小，特别是某个重复 prompt 占比异常大的情况。
 
-## 4. 先建立 Q85 基线
+## 4. 训练 Q85 基线
+
+下面是通用基线命令。复现已记录的三 seed 示例时，使用 `configs/q85_reproduction.json`：它固定 batch32、eval batch128 和 BF16；通用配置的 batch16 / eval batch32 与历史运行不同。
 
 ```bash
 python -m qba_predictor train --prepared data/q85_v1 --config configs/cloud_pinned/q85_baseline.json --out runs/deberta_baseline_seed42 --device cuda
@@ -93,6 +95,8 @@ python -m qba_predictor predict --run runs/deberta_baseline_seed42 --csv data/q8
 python -m qba_predictor benchmark --run runs/deberta_baseline_seed42 --csv data/q85_v1/test.csv --output runs/deberta_baseline_seed42/latency.json --batch-sizes 1 8 32 --warmup 5 --iterations 100 --device cuda
 python -m qba_predictor export-scheduler --run runs/deberta_baseline_seed42 --output runs/deberta_baseline_seed42/scheduler.csv
 ```
+
+0.1.1 起，CPU 推理自动使用 FP32，可加载原来以 BF16/FP16 训练的运行包，不修改原始配置、模型或决策阈值。新推理/计时记录包含实际 device 和 precision；跨精度分数不保证逐位相同。
 
 推理最低要求 query 列；length 基线还需要 input_len。线上 query 不需要真实回答。`--policy default` 等可以应用该 run 已在验证集上保存的其他 operating point，不能另给一个从 test 上挑出的阈值。
 

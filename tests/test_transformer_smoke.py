@@ -130,3 +130,44 @@ def test_neural_training_save_reload_export(prepared_data, tiny_checkpoint, tmp_
     assert result.returncode == 0, result.stderr
     cli_frame = pd.read_csv(tmp_path / "cli_prediction.csv")
     assert np.allclose(cli_frame.long_probability, frame.long_probability, atol=1e-6)
+
+
+@pytest.mark.parametrize("training_precision", ["bf16", "fp16"])
+def test_cpu_loads_gpu_precision_artifact_without_rewriting_it(tiny_checkpoint, tmp_path, training_precision):
+    """Deployment precision must not require editing frozen training provenance."""
+    import shutil
+
+    from qba_predictor.artifacts import directory_hashes, file_sha256, write_json
+    from qba_predictor.config import load_config
+    from qba_predictor.inference import predict_file
+
+    checkpoint, _ = tiny_checkpoint
+    run = tmp_path / "gpu_precision_artifact"
+    shutil.copytree(checkpoint, run / "model")
+    config = load_config()
+    config["model"]["max_length"] = 32
+    config["training"]["precision"] = training_precision
+    write_json(run / "config.json", config)
+    decision = {
+        "run_id": "synthetic-deployment-fixture", "dataset_id": "synthetic",
+        "primary_policy": "long_miss_cap",
+        "label_definition": {"length_threshold": 85, "long_label": 1},
+        "selections": {"long_miss_cap": {"feasible": True, "threshold": 0.5}},
+    }
+    write_json(run / "decision.json", decision)
+    write_json(run / "run.json", {
+        "run_id": decision["run_id"], "dataset_id": decision["dataset_id"],
+        "backend": "transformer", "config": config,
+        "model_files": directory_hashes(run / "model"),
+        "decision_sha256": file_sha256(run / "decision.json"),
+    })
+    original_files = directory_hashes(run)
+    source, output = tmp_path / "new_prompts.csv", tmp_path / "predictions.csv"
+    pd.DataFrame({"query": ["brief answer", "detailed explanation"]}).to_csv(source, index=False)
+    metadata = predict_file(run, source, output, device="cpu", batch_size=2)
+    predictions = pd.read_csv(output, float_precision="round_trip")
+    assert metadata["device"] == "cpu"
+    assert metadata["precision"] == "fp32"
+    assert predictions.long_probability.between(0, 1).all()
+    assert predictions.L_hat.eq((predictions.long_probability >= 0.5).astype(int)).all()
+    assert directory_hashes(run) == original_files
